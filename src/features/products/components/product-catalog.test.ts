@@ -250,11 +250,14 @@ describe('/products page', () => {
   })
 
   it('renders user text only through JSX', () => {
-    for (const file of ['product-catalog.tsx', 'product-filters.tsx', 'pagination.tsx']) {
+    for (const file of ['product-catalog.tsx', 'product-filters.tsx']) {
       const code = readFileSync(`src/features/products/components/${file}`, 'utf8')
       expect(code, file).not.toContain('dangerouslySetInnerHTML')
       expect(code, file).not.toContain("'use client'")
     }
+    const pagination = readFileSync('src/components/ui/pagination.tsx', 'utf8')
+    expect(pagination).not.toContain('dangerouslySetInnerHTML')
+    expect(pagination).not.toContain("'use client'")
     expect(source).not.toContain('dangerouslySetInnerHTML')
   })
 })

@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 import { CursorBlock } from '@/components/ui/cursor-block'
+import { Pagination } from '@/components/ui/pagination'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Pagination } from '@/features/products/components/pagination'
 import { ProductFilters, SortLinks } from '@/features/products/components/product-filters'
 import { ProductGrid } from '@/features/products/components/product-grid'
 import { getCategories, listProducts } from '@/features/products/queries'
@@ -54,7 +54,7 @@ export const ProductCatalogView = ({ listing, categories }: ProductCatalogViewPr
       ) : (
         <>
           <ProductGrid products={items} label={LIST_LABEL} />
-          <Pagination query={query} pageCount={pageCount} />
+          <Pagination page={query.page} pageCount={pageCount} hrefFor={(page) => buildProductsHref({ ...query, page })} />
         </>
       )}
     </div>
