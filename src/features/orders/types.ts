@@ -42,3 +42,18 @@ export type CustomerOrder = {
   provider: PaymentProviderId
   cartId: string | null
 }
+
+/**
+ * One row of /admin/orders (US-14). The items are reduced to what a row shows: the first line and how many lines the
+ * order has; the rest of the snapshot never leaves the query.
+ */
+export type AdminOrderRow = {
+  id: number
+  createdAt: Date
+  status: OrderStatus
+  refundReason: RefundReason | null
+  total: number
+  provider: PaymentProviderId
+  itemSummary: { name: string; quantity: number }[]
+  itemCount: number
+}

@@ -99,6 +99,35 @@ test.describe('NS-123: proxy kiểm phiên admin bằng HMAC (C3)', { tag: WRITE
   })
 })
 
+// NS-145 (plan M6 Task 11, US-14): the orders list is behind the same proxy check as every /admin page, and it checks
+// the session itself too (src/admin-session-checks.test.ts). Without a cookie there is no login: a read, so it also
+// runs on Production. The body must hold nothing of an order (the heading, the strip, a status).
+test('NS-123: /admin/orders không phiên thì 307 tới /admin/login', async ({ request }) => {
+  const response = await request.get('/admin/orders', { maxRedirects: 0 })
+  expect(isLoginRedirect(response)).toBe(true)
+  const body = await response.text()
+  expect(body).not.toContain('Đơn mới nhất')
+  expect(body).not.toContain('cần hoàn tiền')
+})
+
+// A Server Action id is global (NS-105): a POST with a `next-action` header to /admin/orders without a session is
+// answered by the proxy, with an empty 401, before Next.js looks for the action. It writes nothing, so it also runs
+// on Production (scripts/smoke.sh does the same for /admin/products).
+test('NS-123: POST next-action tới /admin/orders không phiên thì 401', async ({ request, baseURL }) => {
+  const response = await request.post('/admin/orders', {
+    headers: {
+      'next-action': `c0${'0'.repeat(40)}`,
+      origin: baseURL ?? '',
+      accept: 'text/x-component',
+      'content-type': 'text/plain;charset=UTF-8',
+    },
+    data: '[]',
+    maxRedirects: 0,
+  })
+  expect(response.status()).toBe(401)
+  expect(await response.text()).toBe('')
+})
+
 // NS-146 (plan M6 Task 12): the errors page is behind the same proxy check as every /admin page, and it checks the
 // session itself too (src/admin-session-checks.test.ts). Without a cookie there is no login: a read, so it also runs
 // on Production.

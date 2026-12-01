@@ -134,7 +134,7 @@ describe('AdminShell (Gate 2 decision 1, M5 Task 8; decision 9, M6 Task 12)', ()
     render(createElement(AdminShell, { errorCount } as AdminShellProps, createElement('h1', null, 'Trang')))
   const errorLink = (page: string) => /<a [^>]*href="\/admin\/errors"[^>]*>[\s\S]*?<\/a>/.exec(page)?.[0] ?? ''
 
-  it('is the shell header with the "Sản phẩm" and "Lỗi" links and "Đăng xuất", then the page in main', () => {
+  it('is the shell header with the "Sản phẩm", "Đơn hàng" and "Lỗi" links and "Đăng xuất", then the page in main', () => {
     expect(html).toMatch(/^<header /)
     expect(html).toMatch(/ flex-wrap"/)
     expect(html).toContain('<nav aria-label="Quản trị" class="-ml-2 flex sm:ml-0">')
@@ -143,7 +143,10 @@ describe('AdminShell (Gate 2 decision 1, M5 Task 8; decision 9, M6 Task 12)', ()
     expect(link).toContain('min-h-11 min-w-11')
     expect(errorLink(html)).toMatch(/>Lỗi<\/a>$/)
     expect(errorLink(html)).toContain('min-h-11 min-w-11')
-    expect(html.indexOf('/admin/products')).toBeLessThan(html.indexOf('/admin/errors'))
+    const orders = /<a [^>]*href="\/admin\/orders"[^>]*>Đơn hàng<\/a>/.exec(html)?.[0] ?? ''
+    expect(orders).toContain('min-h-11 min-w-11')
+    expect(html.indexOf('/admin/products')).toBeLessThan(html.indexOf('/admin/orders'))
+    expect(html.indexOf('/admin/orders')).toBeLessThan(html.indexOf('/admin/errors'))
     expect(html).toContain('>Đăng xuất</button>')
     expect(html).toContain('<main class="flex-1"><h1>Trang</h1></main>')
     expect(html).not.toContain('aria-current')

@@ -29,9 +29,9 @@ const ErrorCountChip = ({ count }: { count: number }) => (
   </>
 )
 
-// The signed-in admin bar (Gate 2 decision 1, design-system.md "Component M5", M6 adds "Lỗi"): title, "Sản phẩm",
-// "Lỗi" with its chip, "Đăng xuất"; then the page. Rendered only by AdminGate, after the session check: nothing of
-// the bar reaches a visitor without a session. The page passed in is not protected by this (audit PR #106 H1): it
+// The signed-in admin bar (Gate 2 decision 1, design-system.md "Component M5", M6 adds "Đơn hàng" and "Lỗi"): title,
+// "Sản phẩm", "Đơn hàng", "Lỗi" with its chip, "Đăng xuất"; then the page. Rendered only by AdminGate, after the
+// session check: nothing of the bar reaches a visitor without a session. The page passed in is not protected by this (audit PR #106 H1): it
 // checks the session itself. No aria-current: a Server Component does not know the path (same decision as the shop
 // header, NS-50).
 export const AdminShell = ({ children, errorCount = 0 }: AdminShellProps) => (
@@ -40,6 +40,9 @@ export const AdminShell = ({ children, errorCount = 0 }: AdminShellProps) => (
       <nav aria-label="Quản trị" className="-ml-2 flex sm:ml-0">
         <Link href="/admin/products" className={NAV_LINK}>
           Sản phẩm
+        </Link>
+        <Link href="/admin/orders" className={NAV_LINK}>
+          Đơn hàng
         </Link>
         <Link href="/admin/errors" className={NAV_LINK}>
           Lỗi

@@ -148,6 +148,29 @@ test('NS-133: trang 404 dưới /admin khi đã đăng nhập hydrate dưới CS
   expect(violations).toEqual([])
 })
 
+// NS-145 (plan M6 Task 11): the orders page is rendered per request (its rows are read inside <Suspense>), so its
+// scripts carry the proxy's nonce and the bar and the page hydrate. A wrong ?status= or ?page= is the same page.
+test('NS-csp: /admin/orders hydrate dưới CSP nonce', { tag: WRITE_TAG }, async ({ page }) => {
+  test.skip(!PASSWORD, 'Không có E2E_ADMIN_PASSWORD: không đăng nhập được')
+  await withoutToolbar(page)
+  const violations = await watchCsp(page)
+  await logIn(page)
+  for (const path of ['/admin/orders', '/admin/orders?status=needs_refund&page=abc']) {
+    const response = await page.goto(path)
+    expect(response?.status(), path).toBe(200)
+    const policy = response?.headers()['content-security-policy'] ?? ''
+    expect(policy).toMatch(NONCE_POLICY)
+    const nonce = /'nonce-([^']+)'/.exec(policy)?.[1]
+    const scripts = ((await response?.text()) ?? '').match(/<script[ >][^>]*/g) ?? []
+    expect(scripts.length).toBeGreaterThan(0)
+    for (const script of scripts) expect(script).toContain(`nonce="${nonce}"`)
+    await expect(page.getByRole('heading', { level: 1, name: 'Đơn hàng' })).toBeVisible()
+    await expect(page).toHaveTitle('Đơn hàng · Quản trị')
+    await waitForHydration(page.getByRole('button', { name: 'Đăng xuất' }))
+  }
+  expect(violations).toEqual([])
+})
+
 // NS-146 (plan M6 Task 12): the errors page is rendered per request, so its scripts carry the proxy's nonce and the
 // bar (the chip of "Lỗi" is read there) hydrates: "Đăng xuất" gets React's props.
 test('NS-csp: /admin/errors hydrate dưới CSP nonce', { tag: WRITE_TAG }, async ({ page }) => {
